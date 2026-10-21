@@ -2,7 +2,7 @@ import SwiftUI
 
 /// C2 Case detail. Appointment, checklist, timeline.
 struct CaseDetailScreen: View {
-    let settleCase: Case
+    let settleCase: SettleCase
     var onDocumentTap: (Document) -> Void = { _ in }
     var onMissingTap: (RequiredDocument) -> Void = { _ in }
     var onLetterTap: (Letter) -> Void = { _ in }

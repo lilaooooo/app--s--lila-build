@@ -1,11 +1,10 @@
 import SwiftUI
+import SwiftData
 
 // SPEC.md section 5.
 //
-// Phase 1: value types, so every screen can render static content before storage exists.
-// Phase 2 promotes Case, Document, Letter, Deadline and UserProfile to `@Model` classes
-// with the same property names and moves them into SwiftData. The enums and the Codable
-// analysis types below stay as they are.
+// Phase 2: stored types are now SwiftData @Model classes. Enums and Codable
+// analysis structs remain value types (stored as transformable attributes).
 
 // MARK: - Enums
 
@@ -26,7 +25,6 @@ enum Situation: String, CaseIterable, Codable, Identifiable {
         }
     }
 
-    /// Offices likely to write first, used on A7.
     var likelyOffices: [String] {
         switch self {
         case .permit: ["Ausländerbehörde", "Bürgeramt"]
@@ -172,7 +170,7 @@ enum RequiredDocumentStatus: String, Codable {
     }
 }
 
-// MARK: - Analysis result, SPEC.md section 7
+// MARK: - Analysis result, SPEC.md section 7 (Codable value types)
 
 enum ReplyChannel: Codable, Hashable {
     case email(address: String)
@@ -202,9 +200,7 @@ enum ReplyChannel: Codable, Hashable {
 struct AnalysisDeadline: Codable, Hashable, Identifiable {
     var title: String
     var date: Date?
-    /// The exact phrase from the letter. B4 highlights it in the original.
     var evidence: String
-
     var id: String { title + evidence }
 }
 
@@ -213,14 +209,12 @@ struct ReplyOption: Codable, Hashable, Identifiable {
     var germanText: String
     var translatedText: String
     var channel: ReplyChannel
-
     var id: String { label }
 }
 
 struct AnalysisSource: Codable, Hashable, Identifiable {
     var title: String
     var url: URL
-
     var id: URL { url }
 }
 
@@ -238,7 +232,6 @@ struct LetterAnalysis: Codable, Hashable {
     var requiresHumanCheck: Bool
     var isLikelyScam: Bool
 
-    /// B5 shows instead of B4 below this line, SPEC.md section 6 group 2.
     static let confidenceFloor = 0.7
 
     var needsHumanCheck: Bool {
@@ -255,61 +248,173 @@ struct ReplyDraft: Codable, Hashable {
     var sentOn: Date?
 }
 
-// MARK: - Stored types
-
-struct RequiredDocument: Identifiable, Hashable {
+struct RequiredDocument: Codable, Identifiable, Hashable {
     var id = UUID()
     var title: String
     var linkedDocumentID: UUID?
     var status: RequiredDocumentStatus
-    /// Page count of the linked document, for the live count on C5.
     var pageCount: Int = 0
 }
 
-struct Document: Identifiable, Hashable {
-    var id = UUID()
-    var title: String
-    var type: DocumentType
-    var pageFiles: [String] = []
-    var issuedBy: String?
-    var expiresOn: Date?
-    var addedOn: Date = .now
-    /// Titles of the cases this document is used in. Phase 2 replaces this with the relationship.
-    var usedInCaseTitles: [String] = []
+// MARK: - SwiftData models
 
-    var pageCount: Int { max(pageFiles.count, 1) }
+@Model
+final class UserProfile {
+    var explanationLanguage: String = "en"
+    var city: String = ""
+    var arrivalMonth: Date = Date.now
+    var situations: [Situation] = []
+    var remindersPush: Bool = true
+    var remindersEmail: Bool = false
+    var remindersCalendar: Bool = false
+    var appLockEnabled: Bool = false
+    var includeInDeviceBackup: Bool = false
+    var lockScreenDetail: LockScreenDetail = .officeAndDate
+
+    init(
+        explanationLanguage: String = "en",
+        city: String = "",
+        arrivalMonth: Date = .now,
+        situations: [Situation] = [],
+        remindersPush: Bool = true,
+        remindersEmail: Bool = false,
+        remindersCalendar: Bool = false,
+        appLockEnabled: Bool = false,
+        includeInDeviceBackup: Bool = false,
+        lockScreenDetail: LockScreenDetail = .officeAndDate
+    ) {
+        self.explanationLanguage = explanationLanguage
+        self.city = city
+        self.arrivalMonth = arrivalMonth
+        self.situations = situations
+        self.remindersPush = remindersPush
+        self.remindersEmail = remindersEmail
+        self.remindersCalendar = remindersCalendar
+        self.appLockEnabled = appLockEnabled
+        self.includeInDeviceBackup = includeInDeviceBackup
+        self.lockScreenDetail = lockScreenDetail
+    }
+
+    var likelyOffices: [String] {
+        var seen: [String] = []
+        for office in situations.flatMap(\.likelyOffices) where !seen.contains(office) {
+            seen.append(office)
+        }
+        return seen
+    }
 }
 
-struct Letter: Identifiable, Hashable {
-    var id = UUID()
-    var receivedOn: Date
-    var pageFiles: [String] = []
-    /// On-device OCR output. Never leaves the device unredacted, SPEC.md P3.
-    var recognizedText: String = ""
-    var office: String?
-    var analysis: LetterAnalysis?
-    var status: LetterStatus
-    var replyDraft: ReplyDraft?
-}
-
-struct Case: Identifiable, Hashable {
-    var id = UUID()
-    var title: String
-    var kind: CaseKind
+@Model
+final class SettleCase {
+    // Renamed from `Case` to avoid the Swift reserved word in contexts
+    // where backticks are cumbersome. Screens still use the name "case" in UI copy.
+    var id: UUID = UUID()
+    var title: String = ""
+    var kind: CaseKind = .other
     var office: String?
     var appointment: Date?
     var requiredDocuments: [RequiredDocument] = []
+    @Relationship(deleteRule: .cascade, inverse: \Document.parentCase)
     var documents: [Document] = []
+    @Relationship(deleteRule: .cascade, inverse: \Letter.parentCase)
     var letters: [Letter] = []
+
+    init(
+        title: String,
+        kind: CaseKind,
+        office: String? = nil,
+        appointment: Date? = nil,
+        requiredDocuments: [RequiredDocument] = [],
+        documents: [Document] = [],
+        letters: [Letter] = []
+    ) {
+        self.id = UUID()
+        self.title = title
+        self.kind = kind
+        self.office = office
+        self.appointment = appointment
+        self.requiredDocuments = requiredDocuments
+        self.documents = documents
+        self.letters = letters
+    }
 
     var readyCount: Int { requiredDocuments.filter { $0.status != .missing }.count }
     var missingDocuments: [RequiredDocument] { requiredDocuments.filter { $0.status == .missing } }
 }
 
-struct Deadline: Identifiable, Hashable {
-    var id = UUID()
-    var title: String
-    /// nil means the date is not known yet. B8 shows an honest placeholder, SPEC.md section 6.
+@Model
+final class Document {
+    var id: UUID = UUID()
+    var title: String = ""
+    var type: DocumentType = .other
+    var pageFiles: [String] = []
+    var issuedBy: String?
+    var expiresOn: Date?
+    var addedOn: Date = Date.now
+    var parentCase: SettleCase?
+
+    init(
+        title: String,
+        type: DocumentType,
+        pageFiles: [String] = [],
+        issuedBy: String? = nil,
+        expiresOn: Date? = nil,
+        addedOn: Date = .now
+    ) {
+        self.id = UUID()
+        self.title = title
+        self.type = type
+        self.pageFiles = pageFiles
+        self.issuedBy = issuedBy
+        self.expiresOn = expiresOn
+        self.addedOn = addedOn
+    }
+
+    var pageCount: Int { max(pageFiles.count, 1) }
+
+    /// Convenience for screens that show "Used in" chips.
+    var usedInCaseTitles: [String] {
+        if let c = parentCase { [c.title] } else { [] }
+    }
+}
+
+@Model
+final class Letter {
+    var id: UUID = UUID()
+    var receivedOn: Date = Date.now
+    var pageFiles: [String] = []
+    /// On-device OCR output. Never leaves the device unredacted, SPEC.md P3.
+    var recognizedText: String = ""
+    var office: String?
+    var analysis: LetterAnalysis?
+    var status: LetterStatus = .new
+    var replyDraft: ReplyDraft?
+    var parentCase: SettleCase?
+
+    init(
+        receivedOn: Date,
+        pageFiles: [String] = [],
+        recognizedText: String = "",
+        office: String? = nil,
+        analysis: LetterAnalysis? = nil,
+        status: LetterStatus = .new,
+        replyDraft: ReplyDraft? = nil
+    ) {
+        self.id = UUID()
+        self.receivedOn = receivedOn
+        self.pageFiles = pageFiles
+        self.recognizedText = recognizedText
+        self.office = office
+        self.analysis = analysis
+        self.status = status
+        self.replyDraft = replyDraft
+    }
+}
+
+@Model
+final class Deadline {
+    var id: UUID = UUID()
+    var title: String = ""
     var dueOn: Date?
     var confirmedByUser: Bool = false
     var sourceLetterID: UUID?
@@ -317,32 +422,24 @@ struct Deadline: Identifiable, Hashable {
     var reminderIDs: [String] = []
     var isClosed: Bool = false
 
+    init(
+        title: String,
+        dueOn: Date? = nil,
+        confirmedByUser: Bool = false,
+        sourceLetterID: UUID? = nil,
+        office: String? = nil
+    ) {
+        self.id = UUID()
+        self.title = title
+        self.dueOn = dueOn
+        self.confirmedByUser = confirmedByUser
+        self.sourceLetterID = sourceLetterID
+        self.office = office
+    }
+
     var daysLeft: Int? {
         guard let dueOn else { return nil }
         return Calendar.current.dateComponents([.day], from: .now, to: dueOn).day
-    }
-}
-
-struct UserProfile {
-    var explanationLanguage: String = "en"
-    var city: String = ""
-    var arrivalMonth: Date = .now
-    var situations: [Situation] = []
-    var remindersPush: Bool = true
-    var remindersEmail: Bool = false
-    /// Stored only in the MVP, no email is sent. SPEC.md section 5.
-    var remindersCalendar: Bool = false
-    var appLockEnabled: Bool = false
-    var includeInDeviceBackup: Bool = false
-    var lockScreenDetail: LockScreenDetail = .officeAndDate
-
-    /// Offices likely to write first, A7.
-    var likelyOffices: [String] {
-        var seen: [String] = []
-        for office in situations.flatMap(\.likelyOffices) where !seen.contains(office) {
-            seen.append(office)
-        }
-        return seen
     }
 }
 

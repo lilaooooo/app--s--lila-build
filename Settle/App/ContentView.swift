@@ -1,19 +1,45 @@
 import SwiftUI
+import SwiftData
 
-/// Root view. Shows onboarding or the main tab bar.
+/// Root view. Shows onboarding → app lock gate → main tabs.
 struct ContentView: View {
+    let appLock: AppLock
+
+    @Environment(\.modelContext) private var context
+    @Query private var profiles: [UserProfile]
+    @Query private var cases: [SettleCase]
+    @Query(sort: \Deadline.dueOn) private var deadlines: [Deadline]
+    @Query(sort: \Document.addedOn, order: .reverse) private var documents: [Document]
+
+    private var profile: UserProfile? { profiles.first }
+    private var hasCompletedOnboarding: Bool { profile != nil }
+
     @State private var router = AppRouter()
-    @State private var profile = SampleData.profile
+    @State private var showDeleteConfirmation = false
 
     var body: some View {
-        if router.showOnboarding {
-            OnboardingFlow { newProfile in
-                profile = newProfile
-                router.hasCompletedOnboarding = true
+        if hasCompletedOnboarding {
+            AppLockGate(appLock: appLock, isEnabled: profile?.appLockEnabled ?? false) {
+                mainTabs
             }
         } else {
-            mainTabs
+            OnboardingFlow { newProfile in
+                saveProfile(newProfile)
+                router.hasCompletedOnboarding = true
+                #if DEBUG
+                if cases.isEmpty {
+                    SampleData.insertAll(into: context)
+                }
+                #endif
+            }
         }
+    }
+
+    // MARK: - Save onboarding
+
+    private func saveProfile(_ incoming: UserProfile) {
+        context.insert(incoming)
+        try? context.save()
     }
 
     // MARK: - Main tabs
@@ -21,11 +47,10 @@ struct ContentView: View {
     private var mainTabs: some View {
         ZStack(alignment: .bottom) {
             TabView(selection: $router.selectedTab) {
-                // Home
                 NavigationStack(path: $router.homePath) {
                     HomeScreen(
-                        cases: SampleData.allCases,
-                        deadlines: SampleData.allDeadlines,
+                        cases: cases,
+                        deadlines: deadlines,
                         onScan: { router.navigate(to: .scan) },
                         onCaseSelected: { router.navigate(to: .caseDetail(caseID: $0.id)) },
                         onLetterSelected: { _ in }
@@ -36,11 +61,10 @@ struct ContentView: View {
                 }
                 .tag(AppTab.home)
 
-                // Documents
                 NavigationStack(path: $router.documentsPath) {
                     DocumentsScreen(
-                        cases: SampleData.allCases,
-                        documents: SampleData.allDocuments,
+                        cases: cases,
+                        documents: documents,
                         onCaseSelected: { router.navigate(to: .caseDetail(caseID: $0.id)) },
                         onDocumentSelected: { router.navigate(to: .documentDetail(documentID: $0.id)) },
                         onAdd: { router.navigate(to: .addDocument) }
@@ -51,15 +75,17 @@ struct ContentView: View {
                 }
                 .tag(AppTab.documents)
 
-                // Deadlines
                 NavigationStack(path: $router.deadlinesPath) {
-                    DeadlinesScreen(deadlines: SampleData.allDeadlines)
+                    DeadlinesScreen(deadlines: deadlines)
                 }
                 .tag(AppTab.deadlines)
 
-                // Profile
                 NavigationStack(path: $router.profilePath) {
-                    ProfileScreen(profile: profile)
+                    if let profile {
+                        ProfileScreen(profile: profile, onDeleteEverything: {
+                            showDeleteConfirmation = true
+                        })
+                    }
                 }
                 .tag(AppTab.profile)
             }
@@ -68,8 +94,21 @@ struct ContentView: View {
 
             TabBar(
                 selection: $router.selectedTab,
-                deadlineBadge: SampleData.allDeadlines.filter { !$0.isClosed && $0.dueOn != nil }.count
+                deadlineBadge: deadlines.filter { !$0.isClosed && $0.dueOn != nil }.count
             )
+        }
+        .alert("Delete everything?", isPresented: $showDeleteConfirmation) {
+            Button("Delete everything", role: .destructive) {
+                Task {
+                    guard let container = context.container else { return }
+                    await DeleteEverything.execute(container: container)
+                    appLock.lock()
+                    router = AppRouter()
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("This removes all your letters, documents, and personal data from this iPhone. This cannot be undone.")
         }
     }
 
@@ -114,20 +153,20 @@ struct ContentView: View {
                 )
             }
         case .caseDetail(let id):
-            if let c = SampleData.allCases.first(where: { $0.id == id }) {
+            if let c = cases.first(where: { $0.id == id }) {
                 CaseDetailScreen(
                     settleCase: c,
                     onPrepareAppointmentPack: { router.navigate(to: .appointmentPack(caseID: id)) }
                 )
             }
         case .documentDetail(let id):
-            if let doc = SampleData.allDocuments.first(where: { $0.id == id }) {
+            if let doc = documents.first(where: { $0.id == id }) {
                 DocumentDetailScreen(document: doc)
             }
         case .addDocument:
-            AddDocumentScreen(existingCases: SampleData.allCases)
+            AddDocumentScreen(existingCases: cases)
         case .appointmentPack(let id):
-            if let c = SampleData.allCases.first(where: { $0.id == id }) {
+            if let c = cases.first(where: { $0.id == id }) {
                 AppointmentPackScreen(settleCase: c)
             }
         default:
@@ -136,6 +175,6 @@ struct ContentView: View {
     }
 
     private func findLetter(_ id: UUID) -> Letter? {
-        SampleData.allCases.flatMap(\.letters).first { $0.id == id }
+        cases.flatMap(\.letters).first { $0.id == id }
     }
 }

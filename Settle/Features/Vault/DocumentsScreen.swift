@@ -2,7 +2,7 @@ import SwiftUI
 
 /// C1 Documents. Badge, search, cases grid, recently added.
 struct DocumentsScreen: View {
-    let cases: [Case]
+    let cases: [SettleCase]
     let documents: [Document]
     @State private var search = ""
     var onCaseSelected: (Case) -> Void = { _ in }

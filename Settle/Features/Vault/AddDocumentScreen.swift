@@ -7,7 +7,7 @@ struct AddDocumentScreen: View {
     @State private var selectedCaseTitle = ""
     @Environment(\.dismiss) private var dismiss
 
-    let existingCases: [Case]
+    let existingCases: [SettleCase]
     var onSave: (String, DocumentType) -> Void = { _, _ in }
 
     var body: some View {

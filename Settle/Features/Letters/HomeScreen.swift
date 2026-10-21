@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A8 (first use) and B1 (Home). Tab bar is outside this view.
 struct HomeScreen: View {
-    let cases: [Case]
+    let cases: [SettleCase]
     let deadlines: [Deadline]
     var onScan: () -> Void
     var onCaseSelected: (Case) -> Void

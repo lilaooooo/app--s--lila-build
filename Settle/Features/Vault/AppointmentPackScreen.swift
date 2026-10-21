@@ -2,7 +2,7 @@ import SwiftUI
 
 /// C5 Appointment pack. Warning for missing docs, checklist with live page count.
 struct AppointmentPackScreen: View {
-    let settleCase: Case
+    let settleCase: SettleCase
     var onPrintChecklist: () -> Void = {}
     var onCreatePDF: () -> Void = {}
     var onAddMissing: (RequiredDocument) -> Void = { _ in }
