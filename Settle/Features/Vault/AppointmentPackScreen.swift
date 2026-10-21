@@ -1,16 +1,21 @@
 import SwiftUI
+import UIKit
 
-/// C5 Appointment pack. Warning for missing docs, checklist with live page count.
+/// C5 Appointment pack. Warning for missing docs, checklist, live page count.
+/// AC: PDF is built with PDFKit on the device. No upload.
 struct AppointmentPackScreen: View {
     let settleCase: SettleCase
-    var onPrintChecklist: () -> Void = {}
-    var onCreatePDF: () -> Void = {}
     var onAddMissing: (RequiredDocument) -> Void = { _ in }
 
+    @State private var showShareSheet = false
+    @State private var pdfData: Data?
+
+    private var readyDocs: [RequiredDocument] {
+        settleCase.requiredDocuments.filter { $0.status != .missing }
+    }
+
     private var totalPages: Int {
-        settleCase.requiredDocuments
-            .filter { $0.status != .missing }
-            .reduce(0) { $0 + $1.pageCount }
+        readyDocs.reduce(0) { $0 + $1.pageCount }
     }
 
     var body: some View {
@@ -74,8 +79,12 @@ struct AppointmentPackScreen: View {
         }
         .safeAreaInset(edge: .bottom) {
             HStack(spacing: 12) {
-                SecondaryButton(title: "Print checklist", icon: "printer") { onPrintChecklist() }
-                PrimaryButton(title: "Create PDF", icon: "doc") { onCreatePDF() }
+                SecondaryButton(title: "Print checklist", icon: "printer") {
+                    printChecklist()
+                }
+                PrimaryButton(title: "Create PDF", icon: "doc") {
+                    buildAndSharePDF()
+                }
             }
             .padding(.horizontal, Space.screenEdge)
             .padding(.vertical, 12)
@@ -84,5 +93,57 @@ struct AppointmentPackScreen: View {
         .background(Color.ground.ignoresSafeArea())
         .navigationTitle("Appointment pack")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showShareSheet) {
+            if let pdfData {
+                ShareSheet(items: [pdfData])
+            }
+        }
     }
+
+    // MARK: - PDF (on device only, no upload — AC C5)
+
+    private func buildAndSharePDF() {
+        let items = readyDocs.map { req -> PackBuilder.PackItem in
+            // Find the actual document's page files via the linked ID
+            let docPageFiles: [String]
+            if let docID = req.linkedDocumentID,
+               let doc = settleCase.documents.first(where: { $0.id == docID }) {
+                docPageFiles = doc.pageFiles
+            } else {
+                docPageFiles = []
+            }
+            return PackBuilder.PackItem(title: req.title, pageFiles: docPageFiles)
+        }
+
+        pdfData = PackBuilder.buildPDF(
+            caseTitle: settleCase.title,
+            office: settleCase.office,
+            appointment: settleCase.appointment,
+            items: items
+        )
+        showShareSheet = true
+    }
+
+    private func printChecklist() {
+        // Build a text-only PDF of just the checklist, then open print
+        let text = settleCase.requiredDocuments.map { req in
+            let status = req.status == .missing ? "✗" : "✓"
+            return "\(status) \(req.title)"
+        }.joined(separator: "\n")
+
+        let printController = UIPrintInteractionController.shared
+        printController.printingItem = text.data(using: .utf8)
+        printController.present(animated: true)
+    }
+}
+
+/// UIKit share sheet wrapper.
+struct ShareSheet: UIViewControllerRepresentable {
+    let items: [Any]
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: items, applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ vc: UIActivityViewController, context: Context) {}
 }
