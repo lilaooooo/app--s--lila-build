@@ -15,6 +15,7 @@ struct ContentView: View {
     private var hasCompletedOnboarding: Bool { profile != nil }
 
     @State private var router = AppRouter()
+    @State private var letterFlow = LetterFlowViewModel()
     @State private var showDeleteConfirmation = false
 
     var body: some View {
@@ -118,11 +119,32 @@ struct ContentView: View {
     private func routeView(_ route: AppRoute) -> some View {
         switch route {
         case .scan:
-            ScanScreen { router.popToRoot() }
-        case .reading(let id):
-            ReadingScreen(letterID: id, onCancel: { router.popToRoot() }) { letterID in
-                router.navigate(to: .explanation(letterID: letterID))
-            }
+            ScanScreen(
+                onDismiss: { router.popToRoot() },
+                onScanned: { pageFiles, ocrText, confidence in
+                    guard let profile else { return }
+                    letterFlow.processScannedPages(
+                        pageFiles,
+                        ocrText: ocrText,
+                        ocrConfidence: confidence,
+                        profile: profile,
+                        context: context
+                    )
+                    router.navigate(to: .reading)
+                }
+            )
+        case .reading:
+            ReadingScreen(
+                viewModel: letterFlow,
+                onCancel: { router.popToRoot() },
+                onDone: { letterID, lowConfidence in
+                    if lowConfidence {
+                        router.navigate(to: .lowConfidence(letterID: letterID))
+                    } else {
+                        router.navigate(to: .explanation(letterID: letterID))
+                    }
+                }
+            )
         case .explanation(let id):
             if let letter = findLetter(id) {
                 ExplanationScreen(

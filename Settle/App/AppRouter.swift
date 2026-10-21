@@ -9,7 +9,7 @@ enum AppRoute: Hashable {
 
     // Letters
     case scan
-    case reading(letterID: UUID)
+    case reading
     case explanation(letterID: UUID)
     case lowConfidence(letterID: UUID)
     case approveReply(letterID: UUID)
