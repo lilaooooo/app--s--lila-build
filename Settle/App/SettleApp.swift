@@ -18,6 +18,7 @@ struct SettleApp: App {
         WindowGroup {
             ContentView(appLock: appLock)
                 .modelContainer(container)
+                .task { await ReminderService.pruneToNearest60() }
         }
     }
 }

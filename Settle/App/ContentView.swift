@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import MessageUI
 
 /// Root view. Shows onboarding → app lock gate → main tabs.
 struct ContentView: View {
@@ -17,6 +18,11 @@ struct ContentView: View {
     @State private var router = AppRouter()
     @State private var letterFlow = LetterFlowViewModel()
     @State private var showDeleteConfirmation = false
+    @State private var showMailComposer = false
+    @State private var mailRecipient = ""
+    @State private var mailBody = ""
+    @State private var showShareSheet = false
+    @State private var postPDFData = Data()
 
     var body: some View {
         if hasCompletedOnboarding {
@@ -77,7 +83,10 @@ struct ContentView: View {
                 .tag(AppTab.documents)
 
                 NavigationStack(path: $router.deadlinesPath) {
-                    DeadlinesScreen(deadlines: deadlines)
+                    DeadlinesScreen(
+                        deadlines: deadlines,
+                        onAddToCalendar: { addDeadlinesToCalendar() }
+                    )
                 }
                 .tag(AppTab.deadlines)
 
@@ -110,6 +119,16 @@ struct ContentView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("This removes all your letters, documents, and personal data from this iPhone. This cannot be undone.")
+        }
+        .sheet(isPresented: $showMailComposer) {
+            if MFMailComposeViewController.canSendMail() {
+                MailComposerView(recipient: mailRecipient, body: mailBody) { result in
+                    showMailComposer = false
+                }
+            }
+        }
+        .sheet(isPresented: $showShareSheet) {
+            ShareSheet(items: [postPDFData])
         }
     }
 
@@ -149,19 +168,28 @@ struct ContentView: View {
             if let letter = findLetter(id) {
                 ExplanationScreen(
                     letter: letter,
+                    onRemindMe: { deadline in
+                        scheduleDeadlineReminder(deadline, from: letter)
+                    },
                     onPrepareReply: { router.navigate(to: .approveReply(letterID: id)) }
                 )
             }
         case .lowConfidence(let id):
             if let letter = findLetter(id) {
-                LowConfidenceScreen(letter: letter)
+                LowConfidenceScreen(
+                    letter: letter,
+                    onRetakePhoto: { router.navigate(to: .scan) }
+                )
             }
         case .approveReply(let id):
             if let letter = findLetter(id), let draft = letter.replyDraft {
                 ApproveReplyScreen(
                     replyDraft: draft,
                     officeName: letter.office ?? "Office",
-                    onApprove: { router.navigate(to: .replySent(letterID: id)) }
+                    onApprove: {
+                        performHandOff(letter: letter, draft: draft)
+                        router.navigate(to: .replySent(letterID: id))
+                    }
                 )
             }
         case .replySent(let id):
@@ -198,5 +226,67 @@ struct ContentView: View {
 
     private func findLetter(_ id: UUID) -> Letter? {
         cases.flatMap(\.letters).first { $0.id == id }
+    }
+
+    // MARK: - Phase 5: Reminders
+
+    private func scheduleDeadlineReminder(_ analysisDeadline: AnalysisDeadline, from letter: Letter) {
+        let deadline = Deadline(
+            title: analysisDeadline.title,
+            office: letter.office,
+            dueOn: analysisDeadline.date,
+            evidence: analysisDeadline.evidence
+        )
+        context.insert(deadline)
+        try? context.save()
+
+        Task {
+            await ReminderService.scheduleDeadlineReminders(
+                for: deadline,
+                lockScreenDetail: profile?.lockScreenDetail ?? .officeAndDate
+            )
+            try? context.save()
+        }
+    }
+
+    private func addDeadlinesToCalendar() {
+        Task {
+            await CalendarService.addDeadlines(deadlines)
+        }
+    }
+
+    // MARK: - Phase 5: Hand-off (SPEC 6.6)
+
+    @MainActor
+    private func performHandOff(letter: Letter, draft: ReplyDraft) {
+        switch draft.channel {
+        case .email(let address):
+            showMailComposer = true
+            mailRecipient = address
+            mailBody = draft.germanText
+        case .portal(let url):
+            HandOffService.handOffPortal(germanText: draft.germanText, url: url)
+        case .post:
+            if let data = HandOffService.buildPostPDF(
+                letter: letter,
+                senderName: profile?.city ?? "",
+                senderAddress: ""
+            ) {
+                postPDFData = data
+                showShareSheet = true
+            }
+        }
+
+        letter.status = .replied
+        letter.replyDraft?.sentOn = .now
+
+        // Close matching deadline
+        if let deadlineTitle = letter.analysis?.deadlines.first?.title,
+           let deadline = deadlines.first(where: { $0.title == deadlineTitle && !$0.isClosed }) {
+            deadline.isClosed = true
+            ReminderService.cancelReminders(ids: deadline.reminderIDs)
+            deadline.reminderIDs = []
+        }
+        try? context.save()
     }
 }
