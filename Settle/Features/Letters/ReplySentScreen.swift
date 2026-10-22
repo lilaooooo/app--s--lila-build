@@ -14,6 +14,7 @@ struct ReplySentScreen: View {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 56))
                 .foregroundStyle(.olive)
+                .accessibilityHidden(true)
             Text("Reply sent")
                 .font(Serif.regular(30))
                 .foregroundStyle(.ink)

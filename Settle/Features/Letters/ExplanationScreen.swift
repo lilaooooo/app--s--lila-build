@@ -46,6 +46,7 @@ struct ExplanationScreen: View {
                                     .foregroundStyle(.muted)
                             }
                         }
+                        .accessibilityElement(children: .combine)
                     }
 
                     // Summary

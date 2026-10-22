@@ -11,6 +11,7 @@ struct Chip: View {
         if let action {
             Button(action: action) { label }
                 .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+                .accessibilityIdentifier("chip-\(title)")
         } else {
             label
         }

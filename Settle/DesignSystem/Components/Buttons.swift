@@ -22,6 +22,7 @@ struct PrimaryButton: View {
             .background(tint.opacity(isEnabled ? 1 : 0.4), in: .rect(cornerRadius: Radius.button))
         }
         .disabled(!isEnabled)
+        .accessibilityIdentifier(title)
     }
 }
 
@@ -54,6 +55,7 @@ struct SecondaryButton: View {
             }
         }
         .disabled(!isEnabled)
+        .accessibilityIdentifier(title)
     }
 }
 

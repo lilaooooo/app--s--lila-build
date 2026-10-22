@@ -18,6 +18,7 @@ struct SituationScreen: View {
                         Text("City").font(.settleLabel).foregroundStyle(.muted)
                         TextField("e.g. Berlin", text: $city)
                             .font(.settleBody)
+                            .accessibilityIdentifier("cityField")
                             .padding(14)
                             .background(Color.card, in: .rect(cornerRadius: Radius.button))
                             .overlay {

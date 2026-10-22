@@ -30,6 +30,7 @@ struct DeadlinesScreen: View {
                         Image(systemName: "calendar")
                             .font(.system(size: 40, weight: .light))
                             .foregroundStyle(.muted)
+                            .accessibilityHidden(true)
                         Text("No deadlines yet")
                             .font(.settleBody)
                             .foregroundStyle(.muted)
