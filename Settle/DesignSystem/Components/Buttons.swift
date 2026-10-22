@@ -6,6 +6,7 @@ struct PrimaryButton: View {
     let title: String
     var icon: String?
     var tint: Color = .olive
+    var textColor: Color = .card
     var isEnabled: Bool = true
     let action: () -> Void
 
@@ -16,7 +17,7 @@ struct PrimaryButton: View {
                 Text(title)
             }
             .font(.settleButton)
-            .foregroundStyle(Color.card)
+            .foregroundStyle(textColor)
             .frame(maxWidth: .infinity, minHeight: Hit.min)
             .padding(.horizontal, 16)
             .background(tint.opacity(isEnabled ? 1 : 0.4), in: .rect(cornerRadius: Radius.button))

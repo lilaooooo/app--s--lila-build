@@ -7,6 +7,7 @@ import os
 
 private let logger = Logger(subsystem: "app.settle", category: "applock")
 
+@MainActor
 @Observable
 final class AppLock {
 

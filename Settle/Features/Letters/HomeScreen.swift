@@ -5,7 +5,7 @@ struct HomeScreen: View {
     let cases: [SettleCase]
     let deadlines: [Deadline]
     var onScan: () -> Void
-    var onCaseSelected: (Case) -> Void
+    var onCaseSelected: (SettleCase) -> Void
     var onLetterSelected: (Letter) -> Void
 
     private var urgentDeadline: Deadline? {

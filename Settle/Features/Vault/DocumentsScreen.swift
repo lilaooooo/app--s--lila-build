@@ -5,7 +5,7 @@ struct DocumentsScreen: View {
     let cases: [SettleCase]
     let documents: [Document]
     @State private var search = ""
-    var onCaseSelected: (Case) -> Void = { _ in }
+    var onCaseSelected: (SettleCase) -> Void = { _ in }
     var onDocumentSelected: (Document) -> Void = { _ in }
     var onAdd: () -> Void = {}
 

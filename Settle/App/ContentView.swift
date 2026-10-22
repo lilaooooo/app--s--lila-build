@@ -99,7 +99,7 @@ struct ContentView: View {
                 }
                 .tag(AppTab.profile)
             }
-            .tabViewStyle(.tabBarOnly)
+            .tabViewStyle(.automatic)
             .toolbar(.hidden, for: .tabBar)
 
             TabBar(
@@ -110,7 +110,7 @@ struct ContentView: View {
         .alert("Delete everything?", isPresented: $showDeleteConfirmation) {
             Button("Delete everything", role: .destructive) {
                 Task {
-                    guard let container = context.container else { return }
+                    let container = context.container
                     await DeleteEverything.execute(container: container)
                     appLock.lock()
                     router = AppRouter()
@@ -233,9 +233,8 @@ struct ContentView: View {
     private func scheduleDeadlineReminder(_ analysisDeadline: AnalysisDeadline, from letter: Letter) {
         let deadline = Deadline(
             title: analysisDeadline.title,
-            office: letter.office,
             dueOn: analysisDeadline.date,
-            evidence: analysisDeadline.evidence
+            office: letter.office
         )
         context.insert(deadline)
         try? context.save()
@@ -250,8 +249,9 @@ struct ContentView: View {
     }
 
     private func addDeadlinesToCalendar() {
+        let snapshot = deadlines.map { CalendarService.DeadlineSnapshot(title: $0.title, office: $0.office, dueOn: $0.dueOn, isClosed: $0.isClosed) }
         Task {
-            await CalendarService.addDeadlines(deadlines)
+            await CalendarService.addDeadlines(snapshot)
         }
     }
 
@@ -277,7 +277,7 @@ struct ContentView: View {
             }
         }
 
-        letter.status = .replied
+        letter.status = .done
         letter.replyDraft?.sentOn = .now
 
         // Close matching deadline

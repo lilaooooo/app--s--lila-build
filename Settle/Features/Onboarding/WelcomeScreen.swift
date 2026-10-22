@@ -29,10 +29,9 @@ struct WelcomeScreen: View {
                 Spacer()
 
                 VStack(spacing: 12) {
-                    PrimaryButton(title: "Get started", tint: .card) {
+                    PrimaryButton(title: "Get started", tint: .card, textColor: .ink) {
                         onGetStarted()
                     }
-                    .tint(.ink)
 
                     #if DEBUG
                     TextButton(title: "I already have an account", color: .card) {

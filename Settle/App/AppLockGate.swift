@@ -59,7 +59,7 @@ struct AppLockGate<Content: View>: View {
     private func authenticate() {
         guard !isAuthenticating else { return }
         isAuthenticating = true
-        Task {
+        Task { @MainActor in
             _ = await appLock.authenticate()
             isAuthenticating = false
         }

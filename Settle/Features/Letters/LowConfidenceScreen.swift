@@ -33,8 +33,8 @@ struct LowConfidenceScreen: View {
 
                 VStack(spacing: 12) {
                     SecondaryButton(title: "Retake photo", icon: "camera", action: onRetakePhoto)
-                    SecondaryButton(title: "Ask the office", subtitle: "Draft a German question", icon: "envelope", action: onAskOffice)
-                    SecondaryButton(title: "Ask an adviser", subtitle: "Coming soon", icon: "person.2", isEnabled: false) {}
+                    SecondaryButton(title: "Ask the office", icon: "envelope", subtitle: "Draft a German question", action: onAskOffice)
+                    SecondaryButton(title: "Ask an adviser", icon: "person.2", isEnabled: false, subtitle: "Coming soon") {}
                 }
             }
             .padding(.horizontal, Space.screenEdge)

@@ -269,7 +269,7 @@ final class UserProfile {
     var remindersCalendar: Bool = false
     var appLockEnabled: Bool = false
     var includeInDeviceBackup: Bool = false
-    var lockScreenDetail: LockScreenDetail = .officeAndDate
+    var lockScreenDetail: LockScreenDetail = LockScreenDetail.officeAndDate
 
     init(
         explanationLanguage: String = "en",
@@ -310,7 +310,7 @@ final class SettleCase {
     // where backticks are cumbersome. Screens still use the name "case" in UI copy.
     var id: UUID = UUID()
     var title: String = ""
-    var kind: CaseKind = .other
+    var kind: CaseKind = CaseKind.other
     var office: String?
     var appointment: Date?
     var requiredDocuments: [RequiredDocument] = []
@@ -346,7 +346,7 @@ final class SettleCase {
 final class Document {
     var id: UUID = UUID()
     var title: String = ""
-    var type: DocumentType = .other
+    var type: DocumentType = DocumentType.other
     var pageFiles: [String] = []
     var issuedBy: String?
     var expiresOn: Date?
@@ -387,7 +387,7 @@ final class Letter {
     var recognizedText: String = ""
     var office: String?
     var analysis: LetterAnalysis?
-    var status: LetterStatus = .new
+    var status: LetterStatus = LetterStatus.new
     var replyDraft: ReplyDraft?
     var parentCase: SettleCase?
 

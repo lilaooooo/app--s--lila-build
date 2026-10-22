@@ -10,7 +10,7 @@ private let logger = Logger(subsystem: "app.settle", category: "filestore")
 
 /// On-device file storage for scanned pages and PDFs.
 /// All writes apply complete file protection and backup exclusion.
-final class FileStore {
+final class FileStore: @unchecked Sendable {
 
     static let shared = FileStore()
 

@@ -7,7 +7,14 @@ private let logger = Logger(subsystem: "app.settle", category: "calendar")
 
 enum CalendarService {
 
-    static func addDeadlines(_ deadlines: [Deadline]) async -> Bool {
+    struct DeadlineSnapshot: Sendable {
+        var title: String
+        var office: String?
+        var dueOn: Date?
+        var isClosed: Bool
+    }
+
+    static func addDeadlines(_ deadlines: [DeadlineSnapshot]) async -> Bool {
         let store = EKEventStore()
         do {
             let granted = try await store.requestWriteOnlyAccessToEvents()
@@ -32,7 +39,6 @@ enum CalendarService {
             event.isAllDay = true
             event.calendar = store.defaultCalendarForNewEvents
 
-            // 2-day alert matching the reminder schedule
             event.addAlarm(EKAlarm(relativeOffset: -2 * 24 * 60 * 60))
 
             do {
