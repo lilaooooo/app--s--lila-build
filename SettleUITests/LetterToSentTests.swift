@@ -7,6 +7,7 @@ import XCTest
 /// onboarding, which loads sample data including a case with a reply option.
 /// Since the camera/scanner can't run in UI tests, the flow uses the
 /// debug "Skip to result" path through the mock analysis service.
+@MainActor
 final class LetterToSentTests: XCTestCase {
 
     let app = XCUIApplication()

@@ -2,6 +2,7 @@ import XCTest
 
 /// UI test: onboarding A1 → A7 → home with sample data.
 /// Phase 6 check: XCUITests green for onboarding.
+@MainActor
 final class OnboardingFlowTests: XCTestCase {
 
     let app = XCUIApplication()

@@ -2,6 +2,7 @@ import XCTest
 
 /// UI test: navigate to vault → case detail → appointment pack → create PDF.
 /// Phase 6 check: XCUITests green for document to pack.
+@MainActor
 final class DocumentToPackTests: XCTestCase {
 
     let app = XCUIApplication()

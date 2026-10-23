@@ -4,6 +4,7 @@ import Foundation
 
 // P6: App lock: Face ID on launch and after 60 seconds in the background.
 
+@MainActor
 @Suite("App Lock (P6)")
 struct AppLockTests {
 
