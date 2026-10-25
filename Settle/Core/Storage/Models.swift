@@ -260,6 +260,7 @@ struct RequiredDocument: Codable, Identifiable, Hashable {
 
 @Model
 final class UserProfile {
+    var name: String = ""
     var explanationLanguage: String = "en"
     var city: String = ""
     var arrivalMonth: Date = Date.now
@@ -272,6 +273,7 @@ final class UserProfile {
     var lockScreenDetail: LockScreenDetail = LockScreenDetail.officeAndDate
 
     init(
+        name: String = "",
         explanationLanguage: String = "en",
         city: String = "",
         arrivalMonth: Date = .now,
@@ -283,6 +285,7 @@ final class UserProfile {
         includeInDeviceBackup: Bool = false,
         lockScreenDetail: LockScreenDetail = .officeAndDate
     ) {
+        self.name = name
         self.explanationLanguage = explanationLanguage
         self.city = city
         self.arrivalMonth = arrivalMonth

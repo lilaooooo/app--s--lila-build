@@ -20,7 +20,10 @@ struct Chip: View {
     private var label: some View {
         HStack(spacing: 6) {
             if let icon { Image(systemName: icon).font(.system(size: 12, weight: .medium)) }
-            Text(title).font(.settleSecondaryMedium)
+            Text(title)
+                .font(.settleSecondaryMedium)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
         }
         .foregroundStyle(isSelected ? Color.card : Color.ink)
         .padding(.horizontal, 14)
@@ -74,7 +77,10 @@ struct StatusChip: View {
             if let icon = kind.icon {
                 Image(systemName: icon).font(.system(size: 11, weight: .semibold))
             }
-            Text(title).font(.settleSecondaryMedium)
+            Text(title)
+                .font(.settleSecondaryMedium)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
         }
         .foregroundStyle(kind.text)
         .padding(.horizontal, 10)
@@ -97,9 +103,9 @@ struct FooterNote: View {
     var icon: String = "iphone"
 
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: icon).font(.system(size: 11))
-            Text(text).font(.settleSecondary)
+        VStack(spacing: 6) {
+            Image(systemName: icon).font(.system(size: 14))
+            Text(text).font(.settleSecondary).readable()
         }
         .foregroundStyle(.muted)
         .frame(maxWidth: .infinity, alignment: .center)

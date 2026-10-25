@@ -6,8 +6,10 @@ struct ExplanationScreen: View {
     var onRemindMe: (AnalysisDeadline) -> Void = { _ in }
     var onPrepareReply: () -> Void = {}
     var onSomethingWrong: () -> Void = {}
+    var onSetStatus: (LetterStatus) -> Void = { _ in }
 
     private var analysis: LetterAnalysis? { letter.analysis }
+    @State private var appeared = false
 
     var body: some View {
         ScrollView {
@@ -18,9 +20,11 @@ struct ExplanationScreen: View {
                         StatusChip(title: a.office, kind: .stored)
                         StatusChip(title: a.risk.label, kind: a.risk.chipKind)
                     }
+                    .staggerIn(appeared: appeared, index: 0)
 
                     // Headline
                     SerifHeadline(text: a.headline, size: 28, relativeTo: .title)
+                        .staggerIn(appeared: appeared, index: 1)
 
                     // Deadline
                     if let deadline = a.deadlines.first {
@@ -47,6 +51,7 @@ struct ExplanationScreen: View {
                             }
                         }
                         .accessibilityElement(children: .combine)
+                        .staggerIn(appeared: appeared, index: 2)
                     }
 
                     // Summary
@@ -57,7 +62,9 @@ struct ExplanationScreen: View {
                         Text(a.summary)
                             .font(.settleBody)
                             .foregroundStyle(.ink)
+                            .readable()
                     }
+                    .staggerIn(appeared: appeared, index: 3)
 
                     // Steps
                     if !a.steps.isEmpty {
@@ -74,9 +81,11 @@ struct ExplanationScreen: View {
                                     Text(step)
                                         .font(.settleBody)
                                         .foregroundStyle(.ink)
+                                        .readable()
                                 }
                             }
                         }
+                        .staggerIn(appeared: appeared, index: 4)
                     }
 
                     // Sources
@@ -98,12 +107,15 @@ struct ExplanationScreen: View {
                             .foregroundStyle(.muted)
                     }
 
+                    StatusPicker(status: letter.status, onSet: onSetStatus)
+
                     TextButton(title: "Something looks wrong?", color: .muted) {
                         onSomethingWrong()
                     }
                 }
                 .padding(.horizontal, Space.screenEdge)
                 .padding(.bottom, 100)
+                .padding(.top, Space.top)
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -121,8 +133,9 @@ struct ExplanationScreen: View {
             }
             .padding(.horizontal, Space.screenEdge)
             .padding(.vertical, 12)
-            .background(.ultraThinMaterial)
+            .background(Color.ground)
         }
         .background(Color.ground.ignoresSafeArea())
+        .onAppear { withAnimation(.easeOut(duration: 0.4)) { appeared = true } }
     }
 }

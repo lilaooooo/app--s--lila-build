@@ -7,6 +7,7 @@ import UserNotifications
 struct OnboardingFlow: View {
     @State private var step = 0
     @State private var language = "en"
+    @State private var name = ""
     @State private var city = ""
     @State private var arrivalMonth = Date.now
     @State private var situations: [Situation] = []
@@ -34,7 +35,7 @@ struct OnboardingFlow: View {
             case 3:
                 LanguageScreen(selectedLanguage: $language, onContinue: { step = 4 })
             case 4:
-                SituationScreen(city: $city, arrivalMonth: $arrivalMonth, situations: $situations, onContinue: { step = 5 })
+                SituationScreen(name: $name, city: $city, arrivalMonth: $arrivalMonth, situations: $situations, onContinue: { step = 5 })
             case 5:
                 RemindersScreen(pushEnabled: $pushEnabled, emailEnabled: $emailEnabled, calendarEnabled: $calendarEnabled, onContinue: { requestNotifications() })
             default:
@@ -46,6 +47,7 @@ struct OnboardingFlow: View {
 
     private func buildProfile() -> UserProfile {
         UserProfile(
+            name: name.trimmingCharacters(in: .whitespaces),
             explanationLanguage: language,
             city: city,
             arrivalMonth: arrivalMonth,

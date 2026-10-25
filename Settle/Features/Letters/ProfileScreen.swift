@@ -60,6 +60,7 @@ struct ProfileScreen: View {
             }
             .padding(.horizontal, Space.screenEdge)
             .padding(.bottom, 40)
+            .padding(.top, Space.top)
         }
         .background(Color.ground.ignoresSafeArea())
         .navigationTitle("Profile")

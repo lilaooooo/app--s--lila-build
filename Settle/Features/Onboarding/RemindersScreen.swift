@@ -10,8 +10,12 @@ struct RemindersScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.section) {
-                SerifHeadline(text: "Never miss a\ndeadline")
+                Illustration(name: "illRemind", height: 160)
+                    .frame(maxWidth: .infinity)
                     .padding(.top, 8)
+
+                SerifHeadline(text: "Never miss a deadline", size: 32)
+                    .padding(.top, -(Space.section - 12))
 
                 // Sample reminder preview
                 Card {
@@ -49,12 +53,13 @@ struct RemindersScreen: View {
             }
             .padding(.horizontal, Space.screenEdge)
             .padding(.bottom, 100)
+            .padding(.top, Space.top)
         }
         .safeAreaInset(edge: .bottom) {
             PrimaryButton(title: "Turn on reminders") { onContinue() }
                 .padding(.horizontal, Space.screenEdge)
                 .padding(.vertical, 12)
-                .background(.ultraThinMaterial)
+                .background(Color.ground)
         }
         .background(Color.ground.ignoresSafeArea())
     }

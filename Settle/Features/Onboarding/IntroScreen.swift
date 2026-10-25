@@ -7,9 +7,9 @@ struct IntroScreen: View {
     @State private var page = 0
 
     private let slides: [(icon: String, title: String, body: String)] = [
-        ("camera.viewfinder", "Snap a letter", "Take a photo and Settle reads it for you, in your language."),
-        ("calendar.badge.clock", "Never miss a deadline", "Settle finds every date and reminds you before it's due."),
-        ("checkmark.shield", "You approve every step", "Nothing leaves this iPhone without your OK."),
+        ("illSnap", "Snap a letter", "Take a photo and Settle reads it for you, in your language."),
+        ("illDeadline", "Never miss a deadline", "Settle finds every date and reminds you before it's due."),
+        ("illApprove", "You approve every step", "Nothing leaves this iPhone without your OK."),
     ]
 
     var body: some View {
@@ -22,12 +22,10 @@ struct IntroScreen: View {
 
             TabView(selection: $page) {
                 ForEach(Array(slides.enumerated()), id: \.offset) { index, slide in
-                    VStack(spacing: 24) {
+                    VStack(spacing: 8) {
                         Spacer()
-                        Image(systemName: slide.icon)
-                            .font(.system(size: 56, weight: .light))
-                            .foregroundStyle(.olive)
-                            .accessibilityHidden(true)
+                        Illustration(name: slide.icon, height: 230)
+                            .padding(.bottom, 16)
                         Text(slide.title)
                             .font(Serif.regular(30))
                             .foregroundStyle(.ink)
@@ -35,6 +33,7 @@ struct IntroScreen: View {
                             .font(.settleBody)
                             .foregroundStyle(.muted)
                             .multilineTextAlignment(.center)
+                            .readable()
                             .padding(.horizontal, 40)
                         Spacer()
                     }
@@ -54,5 +53,9 @@ struct IntroScreen: View {
             .padding(.bottom, 16)
         }
         .background(Color.ground.ignoresSafeArea())
+        .onAppear {
+            UIPageControl.appearance().currentPageIndicatorTintColor = UIColor(red: 0x33 / 255, green: 0x40 / 255, blue: 0x2C / 255, alpha: 1)
+            UIPageControl.appearance().pageIndicatorTintColor = UIColor(red: 0xB9 / 255, green: 0xB6 / 255, blue: 0xAA / 255, alpha: 1)
+        }
     }
 }

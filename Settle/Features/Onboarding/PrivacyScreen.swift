@@ -17,8 +17,22 @@ struct PrivacyScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.section) {
-                SerifHeadline(text: "Your privacy, ", emphasis: "promised.")
+                Image(systemName: "checkmark.shield.fill")
+                    .font(.system(size: 34, weight: .medium))
+                    .foregroundStyle(.olive)
+                    .frame(width: 64, height: 64)
+                    .background(Color.okTint, in: .rect(cornerRadius: 20))
+                    .accessibilityHidden(true)
                     .padding(.top, 8)
+
+                SerifHeadline(text: "Your letters stay ", emphasis: "yours.")
+                    .padding(.top, -(Space.section - 12))
+
+                Text("We keep everything on your phone, and nobody else gets to read it.")
+                    .font(.settleBody)
+                    .foregroundStyle(.muted)
+                    .readable()
+                    .padding(.top, -(Space.section - 10))
 
                 ForEach(Array(promises.enumerated()), id: \.offset) { _, promise in
                     HStack(alignment: .top, spacing: 14) {
@@ -41,7 +55,8 @@ struct PrivacyScreen: View {
                 )
             }
             .padding(.horizontal, Space.screenEdge)
-            .padding(.bottom, 100) // space for buttons
+            .padding(.bottom, 100)
+            .padding(.top, Space.top) // space for buttons
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 12) {
@@ -52,7 +67,7 @@ struct PrivacyScreen: View {
             }
             .padding(.horizontal, Space.screenEdge)
             .padding(.vertical, 12)
-            .background(.ultraThinMaterial)
+            .background(Color.ground)
         }
         .background(Color.ground.ignoresSafeArea())
     }

@@ -5,26 +5,44 @@ import SwiftUI
 // bundle, SwiftUI falls back to the system font rather than failing.
 
 enum Serif {
+    // The bundle has no Instrument Serif yet, and Font.custom would silently fall back to
+    // sans. Fall back to the system serif (New York) so headlines keep their character.
+    private static func available(_ name: String, _ size: CGFloat) -> Bool {
+        UIFont(name: name, size: size) != nil
+    }
+
     static func regular(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
-        .custom("InstrumentSerif-Regular", size: size, relativeTo: style)
+        available("InstrumentSerif-Regular", size)
+            ? .custom("InstrumentSerif-Regular", size: size, relativeTo: style)
+            : .system(size: size, weight: .regular, design: .serif)
     }
 
     static func italic(_ size: CGFloat, relativeTo style: Font.TextStyle = .largeTitle) -> Font {
-        .custom("InstrumentSerif-Italic", size: size, relativeTo: style)
+        available("InstrumentSerif-Italic", size)
+            ? .custom("InstrumentSerif-Italic", size: size, relativeTo: style)
+            : .system(size: size, weight: .regular, design: .serif).italic()
     }
 }
 
 enum Sans {
+    // Geist isn't bundled yet; Font.custom would fall back to system but lose the weight,
+    // flattening every hierarchy level. Use the system font with the intended weight instead.
+    private static func font(_ name: String, _ size: CGFloat, _ weight: Font.Weight, _ style: Font.TextStyle) -> Font {
+        UIFont(name: name, size: size) != nil
+            ? .custom(name, size: size, relativeTo: style)
+            : .system(size: size, weight: weight)
+    }
+
     static func regular(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        .custom("Geist-Regular", size: size, relativeTo: style)
+        font("Geist-Regular", size, .regular, style)
     }
 
     static func medium(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        .custom("Geist-Medium", size: size, relativeTo: style)
+        font("Geist-Medium", size, .medium, style)
     }
 
     static func semibold(_ size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
-        .custom("Geist-SemiBold", size: size, relativeTo: style)
+        font("Geist-SemiBold", size, .semibold, style)
     }
 }
 
@@ -40,6 +58,11 @@ extension Font {
     static let settleTitle = Sans.semibold(17, relativeTo: .headline)
 }
 
+extension View {
+    /// Comfortable leading for paragraphs: body copy wants more line spacing than the default.
+    func readable() -> some View { lineSpacing(4) }
+}
+
 /// A serif headline with one optional italic word, as on A1, A3, A7 and B4.
 struct SerifHeadline: View {
     let text: String
@@ -50,15 +73,19 @@ struct SerifHeadline: View {
 
     var body: some View {
         headline
+            .lineSpacing(-size * 0.08)
             .foregroundStyle(color)
             .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// Large type reads loose, so tighten tracking as the size grows.
+    private var tracking: CGFloat { -size * 0.015 }
+
     private var headline: Text {
         guard let emphasis else {
-            return Text(text).font(Serif.regular(size, relativeTo: relativeTo))
+            return Text(text).font(Serif.regular(size, relativeTo: relativeTo)).tracking(tracking)
         }
-        return Text(text).font(Serif.regular(size, relativeTo: relativeTo))
-            + Text(emphasis).font(Serif.italic(size, relativeTo: relativeTo))
+        return Text(text).font(Serif.regular(size, relativeTo: relativeTo)).tracking(tracking)
+            + Text(emphasis).font(Serif.italic(size, relativeTo: relativeTo)).tracking(tracking)
     }
 }

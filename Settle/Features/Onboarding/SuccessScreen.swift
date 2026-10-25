@@ -8,6 +8,9 @@ struct SuccessScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.section) {
+                Illustration(name: "illSuccess", height: 200)
+                    .frame(maxWidth: .infinity)
+
                 SerifHeadline(text: "You're all set, ", emphasis: "welcome.", size: 38)
                     .padding(.top, 8)
 
@@ -16,7 +19,7 @@ struct SuccessScreen: View {
                         Text("Your setup")
                             .font(.settleLabel)
                             .foregroundStyle(.muted)
-                        HStack(spacing: 8) {
+                        FlowLayout(spacing: 8) {
                             StatusChip(title: profile.city.isEmpty ? "Berlin" : profile.city, kind: .stored)
                             ForEach(profile.situations.prefix(3)) { s in
                                 StatusChip(title: s.label, kind: .info)
@@ -46,6 +49,7 @@ struct SuccessScreen: View {
             }
             .padding(.horizontal, Space.screenEdge)
             .padding(.bottom, 100)
+            .padding(.top, Space.top)
         }
         .safeAreaInset(edge: .bottom) {
             PrimaryButton(title: "Scan your first letter", icon: "camera.viewfinder") {
@@ -53,7 +57,7 @@ struct SuccessScreen: View {
             }
             .padding(.horizontal, Space.screenEdge)
             .padding(.vertical, 12)
-            .background(.ultraThinMaterial)
+            .background(Color.ground)
         }
         .background(Color.ground.ignoresSafeArea())
     }

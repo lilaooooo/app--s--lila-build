@@ -19,8 +19,10 @@ struct ProgressSteps: View {
                     Text(step.title)
                         .font(index == current ? .settleBodyMedium : .settleBody)
                         .foregroundStyle(index <= current ? Color.ink : Color.muted)
+                        .contentTransition(.interpolate)
                     Spacer(minLength: 0)
                 }
+                .animation(.spring(response: 0.35, dampingFraction: 0.7), value: current)
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel("\(step.title), \(state(for: index))")
             }
@@ -33,10 +35,12 @@ struct ProgressSteps: View {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: 20))
                 .foregroundStyle(.olive)
+                .transition(.scale.combined(with: .opacity))
         } else if index == current {
             ProgressView()
                 .controlSize(.small)
                 .frame(width: 20, height: 20)
+                .transition(.opacity)
         } else {
             Image(systemName: "circle")
                 .font(.system(size: 20))

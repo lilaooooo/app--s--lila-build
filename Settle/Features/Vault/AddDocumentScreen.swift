@@ -117,6 +117,7 @@ struct AddDocumentScreen: View {
                 }
                 .padding(.horizontal, Space.screenEdge)
                 .padding(.bottom, 100)
+                .padding(.top, Space.top)
             }
             .safeAreaInset(edge: .bottom) {
                 PrimaryButton(
@@ -128,7 +129,7 @@ struct AddDocumentScreen: View {
                 }
                 .padding(.horizontal, Space.screenEdge)
                 .padding(.vertical, 12)
-                .background(.ultraThinMaterial)
+                .background(Color.ground)
             }
             .background(Color.ground.ignoresSafeArea())
             .navigationTitle("Add a document")

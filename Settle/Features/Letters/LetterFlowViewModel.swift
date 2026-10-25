@@ -50,7 +50,9 @@ final class LetterFlowViewModel {
             do {
                 // Step 0: Text read (already done by ScanScreen)
                 try await Task.sleep(for: .milliseconds(300))
-                state = .reading(step: 1)
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
+                    state = .reading(step: 1)
+                }
 
                 // Step 1: Sender found (part of analysis)
                 // Step 2: Finding deadlines
@@ -60,7 +62,9 @@ final class LetterFlowViewModel {
                 let redaction = Redactor.redact(ocrText)
                 self.redactionReplacements = redaction.replacements
 
-                state = .reading(step: 2)
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
+                    state = .reading(step: 2)
+                }
 
                 // Build the analysis request
                 let request = AnalysisRequest(
@@ -75,7 +79,9 @@ final class LetterFlowViewModel {
                     )
                 )
 
-                state = .reading(step: 3)
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
+                    state = .reading(step: 3)
+                }
 
                 // Call analysis service
                 let analysis = try await analysisService.analyze(request)

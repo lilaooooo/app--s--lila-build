@@ -17,6 +17,7 @@ enum AppRoute: Hashable {
 
     // Vault
     case caseDetail(caseID: UUID)
+    case folder(caseID: UUID)
     case documentDetail(documentID: UUID)
     case addDocument
     case appointmentPack(caseID: UUID)
@@ -42,10 +43,10 @@ final class AppRouter {
         switch route {
         case .welcome, .intro, .privacy, .language, .situation, .reminders, .success:
             break // Onboarding is a full-screen cover, not tab navigation
-        case .scan, .reading, .explanation, .lowConfidence, .approveReply, .replySent:
+        case .scan, .reading, .explanation, .lowConfidence, .approveReply, .replySent, .caseDetail, .appointmentPack:
             selectedTab = .home
             homePath.append(route)
-        case .caseDetail, .documentDetail, .addDocument, .appointmentPack:
+        case .folder, .documentDetail, .addDocument:
             selectedTab = .documents
             documentsPath.append(route)
         }

@@ -64,15 +64,17 @@ struct ApproveReplyScreen: View {
             }
             .padding(.horizontal, Space.screenEdge)
             .padding(.bottom, 100)
+            .padding(.top, Space.top)
         }
         .safeAreaInset(edge: .bottom) {
-            HStack(spacing: 12) {
+            EqualWidthRow {
                 SecondaryButton(title: "Edit reply", icon: "pencil") { onEdit() }
+            } second: {
                 PrimaryButton(title: "Approve & send", icon: "paperplane") { onApprove() }
             }
             .padding(.horizontal, Space.screenEdge)
             .padding(.vertical, 12)
-            .background(.ultraThinMaterial)
+            .background(Color.ground)
         }
         .background(Color.ground.ignoresSafeArea())
         .navigationTitle("Review reply")

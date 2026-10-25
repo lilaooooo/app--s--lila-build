@@ -11,11 +11,8 @@ struct WelcomeScreen: View {
 
             VStack(spacing: 32) {
                 Spacer()
-                // Logo placeholder — replace with the bundled asset in a later pass
-                Image(systemName: "envelope.open")
-                    .font(.system(size: 52))
-                    .foregroundStyle(.card)
-                    .accessibilityHidden(true)
+
+                Illustration(name: "illWel", height: 270)
 
                 SerifHeadline(
                     text: "Every official letter, ",

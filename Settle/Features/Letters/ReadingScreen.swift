@@ -34,9 +34,16 @@ struct ReadingScreen: View {
                         .multilineTextAlignment(.center)
                 }
                 .padding(.horizontal, Space.screenEdge)
+                .transition(.opacity.combined(with: .scale(scale: 0.95)))
             } else {
+                Text("Understanding your letter")
+                    .font(Serif.regular(28))
+                    .foregroundStyle(Color.ink)
+                    .multilineTextAlignment(.center)
                 ProgressSteps(steps: steps, current: currentStep)
-                    .padding(.horizontal, Space.screenEdge)
+                    .fixedSize()
+                    .frame(maxWidth: .infinity)
+                    .transition(.opacity)
             }
 
             Spacer()
@@ -55,6 +62,7 @@ struct ReadingScreen: View {
         }
         .background(Color.ground.ignoresSafeArea())
         .navigationBarBackButtonHidden()
+        .animation(.spring(response: 0.4, dampingFraction: 0.8), value: viewModel.state)
         .onChange(of: viewModel.state) { _, newState in
             if case .done(let letterID, let lowConfidence) = newState {
                 onDone(letterID, lowConfidence)

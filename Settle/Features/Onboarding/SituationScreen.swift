@@ -2,6 +2,7 @@ import SwiftUI
 
 /// A5 Situation. City, arrival month, multi-select chips.
 struct SituationScreen: View {
+    @Binding var name: String
     @Binding var city: String
     @Binding var arrivalMonth: Date
     @Binding var situations: [Situation]
@@ -14,6 +15,20 @@ struct SituationScreen: View {
                     .padding(.top, 8)
 
                 VStack(alignment: .leading, spacing: 16) {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Your first name").font(.settleLabel).foregroundStyle(.muted)
+                        TextField("e.g. Liliia", text: $name)
+                            .font(.settleBody)
+                            .textContentType(.givenName)
+                            .accessibilityIdentifier("nameField")
+                            .padding(14)
+                            .background(Color.card, in: .rect(cornerRadius: Radius.button))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: Radius.button)
+                                    .stroke(Color.cardBorder, lineWidth: 1)
+                            }
+                    }
+
                     VStack(alignment: .leading, spacing: 6) {
                         Text("City").font(.settleLabel).foregroundStyle(.muted)
                         TextField("e.g. Berlin", text: $city)
@@ -58,6 +73,7 @@ struct SituationScreen: View {
             }
             .padding(.horizontal, Space.screenEdge)
             .padding(.bottom, 100)
+            .padding(.top, Space.top)
         }
         .safeAreaInset(edge: .bottom) {
             PrimaryButton(title: "Continue", isEnabled: !city.isEmpty && !situations.isEmpty) {
@@ -65,7 +81,7 @@ struct SituationScreen: View {
             }
             .padding(.horizontal, Space.screenEdge)
             .padding(.vertical, 12)
-            .background(.ultraThinMaterial)
+            .background(Color.ground)
         }
         .background(Color.ground.ignoresSafeArea())
     }

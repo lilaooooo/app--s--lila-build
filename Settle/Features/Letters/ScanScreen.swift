@@ -24,9 +24,17 @@ struct ScanScreen: View {
                         .font(.settleBody)
                         .foregroundStyle(.muted)
                 }
+                .transition(.opacity.combined(with: .scale(scale: 0.95)))
             } else {
                 VStack(spacing: 24) {
                     Spacer()
+                    Illustration(name: "illSnap", height: 170)
+                    Image(systemName: "doc.viewfinder")
+                        .font(.system(size: 26, weight: .medium))
+                        .foregroundStyle(.olive)
+                        .frame(width: 56, height: 56)
+                        .background(Color.okTint, in: .rect(cornerRadius: 18))
+                        .accessibilityHidden(true)
                     Text("Add a letter")
                         .font(Serif.regular(30))
                         .foregroundStyle(.ink)
@@ -49,7 +57,8 @@ struct ScanScreen: View {
                             }
                             .font(.settleButton)
                             .foregroundStyle(.ink)
-                            .frame(maxWidth: .infinity, minHeight: Hit.min)
+                            .frame(maxWidth: .infinity, minHeight: Hit.button)
+                            .padding(.horizontal, 16)
                             .background(Color.card, in: .rect(cornerRadius: Radius.button))
                             .overlay {
                                 RoundedRectangle(cornerRadius: Radius.button)
@@ -60,9 +69,6 @@ struct ScanScreen: View {
                     .padding(.horizontal, Space.screenEdge)
 
                     Spacer()
-                    SecondaryButton(title: "Cancel") { onDismiss() }
-                        .padding(.horizontal, Space.screenEdge)
-                        .padding(.bottom, 16)
                 }
             }
         }
@@ -87,13 +93,14 @@ struct ScanScreen: View {
             importPhotos(newItems)
             selectedPhotos = []
         }
-        .navigationBarBackButtonHidden()
+        .navigationTitle("")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     // MARK: - Processing
 
     private func processImages(_ images: [UIImage]) {
-        isProcessing = true
+        withAnimation(.easeInOut(duration: 0.3)) { isProcessing = true }
         Task {
             let pageFiles = ScanSaver.savePages(images)
             let cgImages = images.compactMap { $0.cgImage }

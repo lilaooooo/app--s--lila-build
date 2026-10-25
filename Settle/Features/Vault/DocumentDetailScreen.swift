@@ -3,11 +3,12 @@ import SwiftUI
 /// C3 Document detail.
 struct DocumentDetailScreen: View {
     let document: Document
+    @State private var showPreview = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.section) {
-                // Page preview placeholder
+                // Page preview, tap the eye icon to view full screen
                 RoundedRectangle(cornerRadius: Radius.card)
                     .fill(Color.chipFill)
                     .frame(height: 240)
@@ -20,6 +21,17 @@ struct DocumentDetailScreen: View {
                                 .font(.settleSecondary)
                                 .foregroundStyle(.muted)
                         }
+                    }
+                    .overlay(alignment: .topTrailing) {
+                        Button { showPreview = true } label: {
+                            Image(systemName: "eye")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(.ink)
+                                .frame(width: 32, height: 32)
+                                .background(.ultraThinMaterial, in: .circle)
+                        }
+                        .padding(10)
+                        .accessibilityLabel("Preview \(document.title)")
                     }
 
                 // Details
@@ -59,19 +71,24 @@ struct DocumentDetailScreen: View {
             }
             .padding(.horizontal, Space.screenEdge)
             .padding(.bottom, 100)
+            .padding(.top, Space.top)
         }
         .safeAreaInset(edge: .bottom) {
-            HStack(spacing: 12) {
+            EqualWidthRow {
                 SecondaryButton(title: "Share", icon: "square.and.arrow.up") {}
+            } second: {
                 PrimaryButton(title: "Add to pack", icon: "doc.on.doc") {}
             }
             .padding(.horizontal, Space.screenEdge)
             .padding(.vertical, 12)
-            .background(.ultraThinMaterial)
+            .background(Color.ground)
         }
         .background(Color.ground.ignoresSafeArea())
         .navigationTitle(document.title)
         .navigationBarTitleDisplayMode(.large)
+        .fullScreenCover(isPresented: $showPreview) {
+            DocumentPageViewer(document: document)
+        }
     }
 
     private func detailRow(_ label: String, _ value: String) -> some View {

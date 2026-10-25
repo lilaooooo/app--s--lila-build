@@ -15,6 +15,7 @@ enum SampleData {
 
     static func makeProfile() -> UserProfile {
         UserProfile(
+            name: "Liliia",
             explanationLanguage: "en",
             city: "Berlin",
             arrivalMonth: date(2026, 6, 1),
@@ -22,7 +23,7 @@ enum SampleData {
             remindersPush: true,
             remindersEmail: false,
             remindersCalendar: false,
-            appLockEnabled: true,
+            appLockEnabled: false,
             includeInDeviceBackup: false,
             lockScreenDetail: .officeAndDate
         )

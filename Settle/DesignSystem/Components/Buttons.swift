@@ -18,7 +18,7 @@ struct PrimaryButton: View {
             }
             .font(.settleButton)
             .foregroundStyle(textColor)
-            .frame(maxWidth: .infinity, minHeight: Hit.min)
+            .frame(maxWidth: .infinity, minHeight: Hit.button)
             .padding(.horizontal, 16)
             .background(tint.opacity(isEnabled ? 1 : 0.4), in: .rect(cornerRadius: Radius.button))
         }
@@ -46,9 +46,8 @@ struct SecondaryButton: View {
                 }
             }
             .foregroundStyle(isEnabled ? Color.ink : Color.muted)
-            .frame(maxWidth: .infinity, minHeight: Hit.min)
+            .frame(maxWidth: .infinity, minHeight: Hit.button)
             .padding(.horizontal, 16)
-            .padding(.vertical, 10)
             .background(Color.card, in: .rect(cornerRadius: Radius.button))
             .overlay {
                 RoundedRectangle(cornerRadius: Radius.button)

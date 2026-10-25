@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum AppTab: String, CaseIterable, Identifiable, Hashable {
-    case home, documents, deadlines, profile
+    case home, deadlines, documents, profile
 
     var id: String { rawValue }
 
@@ -51,6 +51,7 @@ struct TabBar: View {
                             Image(systemName: selection == tab ? tab.selectedIcon : tab.icon)
                                 .font(.system(size: 19, weight: .medium))
                                 .frame(width: 28, height: 24)
+                                .contentTransition(.symbolEffect(.replace))
                             if tab == .deadlines, let deadlineBadge, deadlineBadge > 0 {
                                 Text("\(deadlineBadge)")
                                     .font(.system(size: 10, weight: .semibold))
@@ -66,6 +67,7 @@ struct TabBar: View {
                     .foregroundStyle(selection == tab ? Color.olive : Color.muted)
                     .frame(maxWidth: .infinity, minHeight: Hit.min)
                     .contentShape(.rect)
+                    .animation(.easeInOut(duration: 0.2), value: selection)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(tab.title)
@@ -75,7 +77,7 @@ struct TabBar: View {
         .padding(.top, 8)
         .padding(.horizontal, 4)
         .background(alignment: .top) {
-            Color.card
+            Color.ground
                 .overlay(alignment: .top) { RowDivider() }
                 .ignoresSafeArea(edges: .bottom)
         }

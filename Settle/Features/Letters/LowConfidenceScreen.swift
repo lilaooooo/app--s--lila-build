@@ -9,14 +9,14 @@ struct LowConfidenceScreen: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.section) {
-                Card(fill: .warnTint, border: .warnText.opacity(0.3)) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        StatusChip(title: "Low confidence", kind: .warning)
-                        Text("Settle couldn't read this letter well enough to give a reliable explanation.")
-                            .font(.settleBody)
-                            .foregroundStyle(.ink)
-                    }
-                }
+                Illustration(name: "illLowConf", height: 180)
+                    .frame(maxWidth: .infinity)
+
+                Banner(
+                    kind: .warning,
+                    title: "Low confidence",
+                    message: "Settle couldn't read this letter well enough to give a reliable explanation."
+                )
 
                 // What Settle could read
                 VStack(alignment: .leading, spacing: 8) {
@@ -39,6 +39,7 @@ struct LowConfidenceScreen: View {
             }
             .padding(.horizontal, Space.screenEdge)
             .padding(.bottom, 40)
+            .padding(.top, Space.top)
         }
         .background(Color.ground.ignoresSafeArea())
         .navigationTitle("Letter")

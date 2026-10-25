@@ -56,6 +56,7 @@ struct ContentView: View {
             TabView(selection: $router.selectedTab) {
                 NavigationStack(path: $router.homePath) {
                     HomeScreen(
+                        name: profile?.name ?? "",
                         cases: cases,
                         deadlines: deadlines,
                         onScan: { router.navigate(to: .scan) },
@@ -72,7 +73,9 @@ struct ContentView: View {
                     DocumentsScreen(
                         cases: cases,
                         documents: documents,
-                        onCaseSelected: { router.navigate(to: .caseDetail(caseID: $0.id)) },
+                        letters: cases.flatMap(\.letters).sorted { $0.receivedOn > $1.receivedOn },
+                        onLetterSelected: { router.documentsPath.append(AppRoute.explanation(letterID: $0.id)) },
+                        onCaseSelected: { router.navigate(to: .folder(caseID: $0.id)) },
                         onDocumentSelected: { router.navigate(to: .documentDetail(documentID: $0.id)) },
                         onAdd: { router.navigate(to: .addDocument) }
                     )
@@ -85,8 +88,16 @@ struct ContentView: View {
                 NavigationStack(path: $router.deadlinesPath) {
                     DeadlinesScreen(
                         deadlines: deadlines,
-                        onAddToCalendar: { addDeadlinesToCalendar() }
+                        onAddToCalendar: { addDeadlinesToCalendar() },
+                        onSelect: { d in
+                            if let c = cases.first(where: { $0.office != nil && $0.office == d.office }) {
+                                router.deadlinesPath.append(AppRoute.caseDetail(caseID: c.id))
+                            }
+                        }
                     )
+                    .navigationDestination(for: AppRoute.self) { route in
+                        routeView(route)
+                    }
                 }
                 .tag(AppTab.deadlines)
 
@@ -171,7 +182,8 @@ struct ContentView: View {
                     onRemindMe: { deadline in
                         scheduleDeadlineReminder(deadline, from: letter)
                     },
-                    onPrepareReply: { router.navigate(to: .approveReply(letterID: id)) }
+                    onPrepareReply: { router.navigate(to: .approveReply(letterID: id)) },
+                    onSetStatus: { setLetterStatus(letter, $0) }
                 )
             }
         case .lowConfidence(let id):
@@ -206,8 +218,15 @@ struct ContentView: View {
             if let c = cases.first(where: { $0.id == id }) {
                 CaseDetailScreen(
                     settleCase: c,
+                    deadlines: deadlines.filter { $0.office != nil && $0.office == c.office },
+                    onSetStatus: { setLetterStatus($0, $1) },
+                    onLetterTap: { router.navigate(to: .explanation(letterID: $0.id)) },
                     onPrepareAppointmentPack: { router.navigate(to: .appointmentPack(caseID: id)) }
                 )
+            }
+        case .folder(let id):
+            if let c = cases.first(where: { $0.id == id }) {
+                FolderScreen(folder: c, onDocumentSelected: { router.navigate(to: .documentDetail(documentID: $0.id)) })
             }
         case .documentDetail(let id):
             if let doc = documents.first(where: { $0.id == id }) {
@@ -222,6 +241,19 @@ struct ContentView: View {
         default:
             Text("Not implemented")
         }
+    }
+
+    private func setLetterStatus(_ letter: Letter, _ status: LetterStatus) {
+        letter.status = status
+        if status == .done {
+            let titles = letter.analysis?.deadlines.map(\.title) ?? []
+            for d in deadlines where titles.contains(d.title) && !d.isClosed {
+                d.isClosed = true
+                ReminderService.cancelReminders(ids: d.reminderIDs)
+                d.reminderIDs = []
+            }
+        }
+        try? context.save()
     }
 
     private func findLetter(_ id: UUID) -> Letter? {

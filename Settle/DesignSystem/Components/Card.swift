@@ -56,3 +56,18 @@ struct IconTile: View {
             .accessibilityHidden(true)
     }
 }
+
+/// Encouraging line under a large screen title.
+struct ScreenSubtitle: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.settleBody)
+            .foregroundStyle(.muted)
+            .readable()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, -12)
+            .padding(.bottom, -14)
+    }
+}

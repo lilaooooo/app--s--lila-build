@@ -76,19 +76,21 @@ struct AppointmentPackScreen: View {
             }
             .padding(.horizontal, Space.screenEdge)
             .padding(.bottom, 100)
+            .padding(.top, Space.top)
         }
         .safeAreaInset(edge: .bottom) {
-            HStack(spacing: 12) {
+            EqualWidthRow {
                 SecondaryButton(title: "Print checklist", icon: "printer") {
                     printChecklist()
                 }
+            } second: {
                 PrimaryButton(title: "Create PDF", icon: "doc") {
                     buildAndSharePDF()
                 }
             }
             .padding(.horizontal, Space.screenEdge)
             .padding(.vertical, 12)
-            .background(.ultraThinMaterial)
+            .background(Color.ground)
         }
         .background(Color.ground.ignoresSafeArea())
         .navigationTitle("Appointment pack")

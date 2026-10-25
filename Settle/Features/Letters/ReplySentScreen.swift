@@ -7,17 +7,19 @@ struct ReplySentScreen: View {
     let sentDate: Date
     let deadlineTitle: String?
     var onDone: () -> Void = {}
+    @State private var appeared = false
 
     var body: some View {
         VStack(spacing: Space.section) {
             Spacer()
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 56))
-                .foregroundStyle(.olive)
-                .accessibilityHidden(true)
+            Illustration(name: "illSent", height: 160)
+                .scaleEffect(appeared ? 1 : 0.85)
+                .opacity(appeared ? 1 : 0)
             Text("Reply sent")
                 .font(Serif.regular(30))
                 .foregroundStyle(.ink)
+                .opacity(appeared ? 1 : 0)
+                .offset(y: appeared ? 0 : 8)
 
             Card {
                 VStack(alignment: .leading, spacing: 10) {
@@ -39,6 +41,7 @@ struct ReplySentScreen: View {
                 }
             }
             .padding(.horizontal, Space.screenEdge)
+            .staggerIn(appeared: appeared, index: 1)
 
             Text("A copy is saved in the case.")
                 .font(.settleSecondary)
@@ -51,6 +54,11 @@ struct ReplySentScreen: View {
         }
         .background(Color.ground.ignoresSafeArea())
         .navigationBarBackButtonHidden()
+        .onAppear {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) {
+                appeared = true
+            }
+        }
     }
 
     private func row(_ label: String, _ value: String) -> some View {
