@@ -29,6 +29,21 @@ struct CaseDetailScreen: View {
         return events.sorted { $0.date > $1.date }
     }
 
+    /// Title and date on top, the status tag underneath so long titles keep their width.
+    private func entry(icon: String, title: String, date: String, chip: StatusChip?, chevron: Bool = false) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            IconTile(systemName: icon)
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title).font(.settleBodyMedium).foregroundStyle(.ink)
+                Text(date).font(.settleSecondary).foregroundStyle(.muted)
+                if let chip { chip }
+            }
+            Spacer(minLength: 0)
+            if chevron { Image(systemName: "chevron.right").foregroundStyle(.muted).padding(.top, 10) }
+        }
+        .padding(.vertical, 4)
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Space.section) {
@@ -82,13 +97,12 @@ struct CaseDetailScreen: View {
                     VStack(alignment: .leading, spacing: Space.stack) {
                         SectionHeader(title: "Deadlines")
                         ForEach(deadlines) { d in
-                            ListRow(
+                            entry(
+                                icon: "calendar",
                                 title: d.title,
-                                subtitle: d.dueOn?.formatted(date: .long, time: .omitted) ?? "Date not known yet",
-                                icon: "calendar"
-                            ) {
-                                StatusChip(title: d.statusText, kind: d.urgency.chipKind)
-                            }
+                                date: d.dueOn?.formatted(date: .long, time: .omitted) ?? "Date not known yet",
+                                chip: StatusChip(title: d.statusText, kind: d.urgency.chipKind)
+                            )
                         }
                     }
                 }
@@ -98,21 +112,20 @@ struct CaseDetailScreen: View {
                     VStack(alignment: .leading, spacing: Space.stack) {
                         SectionHeader(title: "History")
                         ForEach(history) { e in
-                            HStack(alignment: .top, spacing: 12) {
-                                Button { e.letter.map(onLetterTap) } label: {
-                                    ListRow(title: e.title, subtitle: e.date.formatted(date: .abbreviated, time: .omitted), icon: e.icon)
+                            if let letter = e.letter {
+                                Button { onLetterTap(letter) } label: {
+                                    entry(icon: e.icon, title: e.title, date: e.date.formatted(date: .abbreviated, time: .omitted),
+                                          chip: StatusChip(title: letter.status.label, kind: letter.status == .done ? .ready : letter.status == .waiting ? .info : .actionNeeded),
+                                          chevron: true)
                                 }
                                 .buttonStyle(.plain)
-                                .disabled(e.letter == nil)
-                                if let letter = e.letter {
-                                    Menu {
-                                        Button("Needs action") { onSetStatus(letter, .needsAction) }
-                                        Button("Waiting for the office") { onSetStatus(letter, .waiting) }
-                                        Button("Done") { onSetStatus(letter, .done) }
-                                    } label: {
-                                        StatusChip(title: letter.status.label, kind: letter.status == .done ? .ready : letter.status == .waiting ? .info : .actionNeeded)
-                                    }
+                                .contextMenu {
+                                    Button("Needs action") { onSetStatus(letter, .needsAction) }
+                                    Button("Waiting for the office") { onSetStatus(letter, .waiting) }
+                                    Button("Done") { onSetStatus(letter, .done) }
                                 }
+                            } else {
+                                entry(icon: e.icon, title: e.title, date: e.date.formatted(date: .abbreviated, time: .omitted), chip: nil)
                             }
                         }
                     }
