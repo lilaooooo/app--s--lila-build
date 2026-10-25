@@ -42,6 +42,7 @@ struct SettleApp: App {
                 .task { await ReminderService.pruneToNearest60() }
                 #if DEBUG
                 .overlay(alignment: .bottomTrailing) {
+                    if !ProcessInfo.processInfo.arguments.contains("-hideShowcase") {
                     Button { showShowcase = true } label: {
                         Image(systemName: "play.rectangle")
                             .font(.system(size: 14))
@@ -50,6 +51,7 @@ struct SettleApp: App {
                     }
                     .padding(.trailing, 6)
                     .padding(.bottom, 2)
+                    }
                 }
                 .fullScreenCover(isPresented: $showShowcase) {
                     ShowcaseScreen { showShowcase = false }
